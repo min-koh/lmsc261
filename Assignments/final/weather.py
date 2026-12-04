@@ -1,6 +1,8 @@
 import customtkinter as tk
 import requests
 import json
+from datetime import date
+
 
 # Cities: can convert in open-meteo website
 
@@ -116,23 +118,21 @@ def umbrella_advice(rain_prob):
 def gap_advice(t_max, t_min):
     gap = t_max - t_min
     if gap >= 10:
-        return f"⚠️ Daily temperature swing {round(gap)}° → Bring an extra jacket"
+        return f"⚠️ Daily temperature swing {round(gap)}°C → Bring an extra jacket"
     else:
-        return f"Daily temperature swing {round(gap)}° → No problem"
+        return f"Daily temperature swing {round(gap)}°C → No problem"
 
 
 # When the butten is pressed
 
 def button_pressed():
+    today = date.today()
     city = city_sel.get()
     lat = cities[city]['lat']
     lon = cities[city]['lon']
 
     weather = get_weather(lat, lon)
     formatted = json.dumps(weather, indent=4)
-   # print(formatted)
-
-
 
     air = get_air(lat, lon)
     formatted_air = json.dumps(air, indent=4)
@@ -155,9 +155,11 @@ def button_pressed():
     pm10 = air['current']['pm10']
     pm25 = air['current']['pm2_5']
 
-    result = f"📍 {city} {sky_advice(code)}\n"
+    result = f"🗓️ {today}\n\n"
+    result += "Today's Weather\n\n"
+    result += f"📍 {city} {sky_advice(code)}\n"
     result += f"Now {temp}°C (feels like {feels}°C)  High {t_max} / Low {t_min}\n\n"
-    result += f"👕 Outfit: {clothes_advice(feels)}\n"
+    result += f"👕 Recommended Outfit: {clothes_advice(feels)}\n"
     result += gap_advice(t_max, t_min) + "\n\n"
     result += umbrella_advice(rain_prob) + "\n"
     result += mask_advice(pm10, pm25) + "\n\n"
@@ -169,16 +171,22 @@ def button_pressed():
 # User Interface
 
 root = tk.CTk()
-root.geometry("800x600")
+root.geometry("900x400")
+root.columnconfigure((0, 1, 2), weight=1)
 root.title("How's the Weather Today❓")
 
-city_sel = tk.CTkComboBox(root, values=list(cities.keys()))
+city_sel = tk.CTkComboBox(root, values=list(cities.keys()), font=("Courier New", 12))
 city_sel.grid(column=0, row=0, sticky='ew', padx=10, pady=10)
 
-submit_button = tk.CTkButton(root, text="Check Today's Weather", command=button_pressed)
-submit_button.grid(column=1, row=0, sticky='ew', padx=(0,10), pady=10)
+submit_button = tk.CTkButton(root, text="Check Today's Weather", font=("Courier New", 13), command=button_pressed)
+submit_button.grid(column=2, row=0, sticky='ew', padx=0, pady=0)
+# submit_button.grid_columnconfigure(0, weight=1, minsize=50)
+# submit_button.grid_rowconfigure(0, weight=1, minsize=10)
 
-result_label = tk.CTkLabel(root, text="PIck a city and press the button")
-result_label.grid(column=0, row=1, columnspan=2, sticky='w', padx=10, pady=10)
+
+result_label = tk.CTkLabel(root, text="Pick a city and press the button", font=("Courier New", 13))
+result_label.grid(column=1, row=1, sticky='ew', padx=10, pady=10)
+# result_label.grid_columnconfigure(0, weight=1, minsize=200)
+# result_label.grid_rowconfigure(0, weight=1, minsize=200) 
 
 root.mainloop()
