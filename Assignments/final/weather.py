@@ -1,5 +1,6 @@
 import customtkinter as tk
 import requests
+import json
 
 # Cities: can convert in open-meteo website
 
@@ -67,7 +68,7 @@ def get_air(lat, lon):
         'current': 'pm10,pm2_5',
         'timezone': 'auto'
     }
-    response = requests.get("https://api.open-meteo.com/v1/air-quality", params=queries)
+    response = requests.get("https://air-quality-api.open-meteo.com/v1/air-quality", params=queries)
     data = response.json()
     return data
 
@@ -128,6 +129,15 @@ def button_pressed():
     lon = cities[city]['lon']
 
     weather = get_weather(lat, lon)
+    formatted = json.dumps(weather, indent=4)
+   # print(formatted)
+
+
+
+    air = get_air(lat, lon)
+    formatted_air = json.dumps(air, indent=4)
+    print(formatted_air)
+
 
     temp = weather['current']['temperature_2m']
     feels = weather['current']['apparent_temperature']
